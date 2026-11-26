@@ -1,0 +1,22 @@
+{
+  "name": "walkthrough",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "walk": "playwright test"
+  },
+  "dependencies": {
+    "@a2zb/svg": "0.100.0-reset",
+    "lucide-react": "^1.30.0",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "esbuild": "^0.28.2",
+    "typescript": "^5"
+  }
+}
