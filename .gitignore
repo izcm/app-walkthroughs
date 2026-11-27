@@ -3,3 +3,4 @@ out/
 playwright/.auth/
 playwright-report/
 test-results/
+playground/main.js

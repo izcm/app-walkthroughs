@@ -9,12 +9,14 @@ import { findInspections, reassignInspections } from "./use-case";
 test("walkthrough", async ({ page }) => {
   await page.goto("/eu-inspections");
 
+  await addWalkthroughStyles(page);
+
   await injectOverlay(page, new URL("./svgs/mount.tsx", import.meta.url));
 
   await expect(page.locator("#integrations-diagram svg")).toBeVisible();
-  await page.locator("#integrations-diagram").evaluate((el) => el.remove());
+  await pause(page, 20000);
 
-  await addWalkthroughStyles(page);
+  await page.locator("#integrations-diagram").evaluate((el) => el.remove());
 
   await showText(page, "I Hubben får man oversikt over kommende inspeksjoner.");
 

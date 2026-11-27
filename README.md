@@ -18,6 +18,10 @@ npm run walk -- --project=hubben -g "login simple"  # a single clip
 
 Videos (`.webm`) are written to `out/<app>/`.
 
+## Playground
+
+`npm run play` and open http://localhost:5173 to preview any app's components, with live reload. To list a new app's components, give it an `svgs/index.ts` and add it to `apps` in `playground/main.tsx`.
+
 ## Layout
 
 ```

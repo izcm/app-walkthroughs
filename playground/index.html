@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Component playground</title>
+    <style>
+      /* hubben's data-theme="dark" colors, hardcoded (normally from the app's stylesheet) */
+      :root {
+        --accent: #5b9dff;
+        --accent-strong: #8fbfff;
+        --fg: #eef2f5f0;
+        --muted: #aebfcc80;
+        --line: #d4e1ee3d;
+        --ground: #030815;
+        --raised: #0a1328;
+      }
+
+      body {
+        margin: 0;
+        padding: 16px;
+        background: #ddd;
+        font: 14px system-ui, sans-serif;
+      }
+
+      header {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        margin-bottom: 16px;
+      }
+
+      /* same shape and background as the 1920×1080 overlay in shared/mount.tsx */
+      #stage {
+        aspect-ratio: 16 / 9;
+        max-height: calc(100vh - 80px);
+        margin: 0 auto;
+        background: var(--ground);
+      }
+
+      #stage.hide-debug .svg-debug {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <select id="picker"></select>
+      <label><input id="debug" type="checkbox" checked /> debug marks</label>
+    </header>
+
+    <div id="stage"></div>
+
+    <script src="/main.js"></script>
+    <script>
+      // esbuild --watch: reload when a rebuild finishes
+      new EventSource("/esbuild").addEventListener("change", () =>
+        location.reload(),
+      );
+    </script>
+  </body>
+</html>

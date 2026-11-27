@@ -3,7 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "walk": "playwright test"
+    "walk": "playwright test",
+    "walk:seed": "pnpm seed && pnpm walk",
+    "seed": "cd ../automation-hub && pnpm seed:pg:employees && pnpm seed:pg:vehicles && pnpm seed:pg:eu-inspections && pnpm seed:pg:eu-inspection-attempts && pnpm seed:pg:notifications",
+    "play": "esbuild playground/main.tsx --bundle --jsx=automatic --outdir=playground --servedir=playground --serve=5173 --watch"
   },
   "dependencies": {
     "@a2zb/svg": "0.100.0-reset",
