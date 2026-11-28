@@ -1,7 +1,6 @@
 import {
   alignCenter,
   deg,
-  glyphStrokeLucide,
   paddedBox,
   roundedCornerPath,
   stackWithGaps,
@@ -15,7 +14,10 @@ import {
   Mail,
 } from "lucide-react";
 import { mirrorAngles, pointOnRectangle } from "./geometry";
-import { surroundLayout } from "./layouts/surroundLayout";
+import { surroundLayout } from "../svg/layouts/surroundLayout";
+import { useState } from "react";
+import { Card } from "./Card";
+import { Connector } from "./Connector";
 
 export type System = {
   title: string;
@@ -32,8 +34,8 @@ const defaultHub: Hub = { label: "Database", icon: Database };
 
 // placeholder data, fill in the real values
 const defaultSystems: System[] = [
-  { title: "Innboks", icon: Mail, provides: ["Verksted resultater"] },
-  { title: "Excel-ark", icon: FileSpreadsheet, provides: ["Leieavtaler"] },
+  { title: "Innboks", icon: Mail, provides: ["Verkstedsresultater"] },
+  { title: "Excel-ark", icon: FileSpreadsheet, provides: ["Leiekontrakter"] },
   { title: "Vegvesen", icon: Car, provides: ["Kjøretøy", "EU-kontroller"] },
   { title: "PowerOffice", icon: Briefcase, provides: ["Ansatte"] },
 ];
@@ -42,12 +44,22 @@ const defaultSystems: System[] = [
 export function IntegrationDiagram({
   hub = defaultHub,
   systems = defaultSystems,
+  initialVisibleCount,
+  hideIncrementBtn = false,
 }: {
   hub?: Hub;
   systems?: System[];
+  initialVisibleCount?: number; // how many systems show at first, all of them if not given
+  hideIncrementBtn?: boolean; // invisible but still clickable by the test
 }) {
   const viewboxWidth = 800;
   const viewboxHeight = 450;
+
+  const [visibleCount, setVisibleCount] = useState(
+    initialVisibleCount ?? systems.length,
+  );
+  // fade systems in only when they're revealed one by one
+  const fadeIn = initialVisibleCount === undefined ? undefined : "fade-in";
 
   const boxWidth = viewboxWidth * 0.8;
 
@@ -79,9 +91,6 @@ export function IntegrationDiagram({
     };
 
     const itemSize = { width: unit * 5, height: unit * 1.5 };
-    const iconSize = itemSize.height * 0.5;
-    const pad = (itemSize.height - iconSize) / 2; // same space above, below and left of the icon
-    const fontSize = itemSize.height * 0.3;
 
     const items = surroundLayout({
       bounds,
@@ -90,46 +99,27 @@ export function IntegrationDiagram({
       radialLayout: { values: systems.map(() => 1) },
     });
 
+    // only the systems shown so far; the layout still places all of them
+    const visibleItems = items.slice(0, visibleCount);
+
     const drawing = () =>
-      items.map((pos, i) => {
-        const { title, icon: Icon } = systems[i];
+      visibleItems.map((pos, i) => {
+        const { title, icon } = systems[i];
         const x = contentX + pos.x - itemSize.width / 2;
         const y = contentY + pos.y - itemSize.height / 2;
 
         return (
-          <g key={i} transform={`translate(${x}, ${y})`}>
-            {/* card */}
-            <rect
+          <g key={i} className={fadeIn} transform={`translate(${x}, ${y})`}>
+            <Card
               width={itemSize.width}
               height={itemSize.height}
-              stroke="var(--accent)"
-              fill="var(--raised)"
-              rx={itemSize.height / 8}
+              icon={icon}
+              text={title}
             />
-
-            {/* icon */}
-            <Icon
-              x={pad}
-              y={pad}
-              size={iconSize}
-              color="var(--accent)"
-              strokeWidth={glyphStrokeLucide(iconSize)}
-            />
-
-            {/* title */}
-            <text
-              x={pad * 2 + iconSize}
-              y={itemSize.height / 2}
-              fontSize={fontSize}
-              fill="var(--fg)"
-              dominantBaseline="central"
-            >
-              {title}
-            </text>
           </g>
         );
       });
-    return { drawing, items, itemSize };
+    return { drawing, items, visibleItems, itemSize };
   })();
 
   const hubBox = (() => {
@@ -143,14 +133,6 @@ export function IntegrationDiagram({
     const angles = mirrorAngles([30, 150]).map(deg);
 
     const { width, height } = size;
-    const { label, icon: Icon } = hub;
-    const iconSize = height * 0.5;
-    const labelSize = height * 0.14;
-
-    // icon with the label right under it, the pair centered in the hub
-    const { starts } = stackWithGaps([iconSize, labelSize], labelSize * 0.5);
-    const { offset } = alignCenter(height, starts[1] + labelSize);
-    const top = centerY - height / 2 + offset;
     // const scale =
     const hubOuts = nodes.items.map((item, i) =>
       pointOnRectangle({
@@ -160,61 +142,25 @@ export function IntegrationDiagram({
     );
 
     const drawing = () => (
-      <>
-        {/* glow */}
-        <defs>
-          <filter id="hub-glow" x="-50%" y="-50%" width="200%" height="200%">
-            <feDropShadow
-              dx={0}
-              dy={0}
-              stdDeviation={unit * 0.2}
-              floodColor="var(--accent)"
-              floodOpacity={0.1}
-            />
-          </filter>
-        </defs>
-
-        {/* hub */}
-        <rect
-          x={centerX - width / 2}
-          y={centerY - height / 2}
+      <g
+        transform={`translate(${centerX - width / 2}, ${centerY - height / 2})`}
+      >
+        <Card
+          variant="stacked"
           width={width}
           height={height}
-          stroke="var(--accent)"
-          fill="var(--raised)"
-          rx={height / 8}
-          filter="url(#hub-glow)"
+          icon={hub.icon}
+          text={hub.label}
         />
-
-        {/* icon */}
-        <Icon
-          x={centerX - iconSize / 2}
-          y={top + starts[0]}
-          size={iconSize}
-          color="var(--accent)"
-          strokeWidth={glyphStrokeLucide(iconSize, 1)}
-        />
-
-        {/* label */}
-        <text
-          x={centerX}
-          y={top + starts[1] + labelSize / 2}
-          fontSize={labelSize}
-          fill="var(--fg)"
-          textAnchor="middle"
-          dominantBaseline="central"
-        >
-          {label}
-        </text>
-      </>
+      </g>
     );
 
     return { drawing, hubOuts };
   })();
 
   const connectors = (() => {
-    // same order: hubOuts[i] belongs to nodes.items[i]
-    const lines = nodes.items.map((item, i) => ({
+    // same order: hubOuts[i] belongs to nodes.visibleItems[i]
+    const lines = nodes.visibleItems.map((item, i) => ({
       from: hubBox.hubOuts[i],
       to: { x: contentX + item.x, y: contentY + item.y }, // node center, hidden under the card
       provides: systems[i].provides,
@@ -223,9 +169,6 @@ export function IntegrationDiagram({
     // straight lines with only the corner rounded: 0 = sharp L
     const cornerRadius = unit * 0.5;
 
-    const dash = unit * 0.2;
-    const dashGap = unit * 0.15;
-    const packet = { length: unit * 0.3, thickness: unit * 0.08 }; // the moving rounded pill
     const flowSeconds = 5; // how long one packet takes from card to hub
 
     const pillHeight = unit * 0.6;
@@ -239,7 +182,7 @@ export function IntegrationDiagram({
     const drawing = () =>
       lines.map(({ from, to, provides }, i) => {
         const corner = { x: to.x, y: from.y }; // hub out's y, node's x
-        const d = roundedCornerPath(from, corner, to, cornerRadius);
+        const d = roundedCornerPath(to, corner, from, cornerRadius); // card → hub, the way the packet moves
 
         // pills stacked top to bottom, centered on the vertical part between the corner and the card's edge
         const widths = provides.map(pillWidth);
@@ -257,35 +200,8 @@ export function IntegrationDiagram({
         const columnY = Math.min(corner.y, cardEdgeY) + offset;
 
         return (
-          <g key={i}>
-            {/* line: dashed */}
-            <path
-              d={d}
-              fill="none"
-              stroke="var(--line)"
-              strokeDasharray={`${dash} ${dashGap}`}
-            />
-
-            {/* packet: a small rounded pill that travels from the card into the hub, each line starting at a different time */}
-            <rect
-              x={-packet.length / 2}
-              y={-packet.thickness / 2}
-              width={packet.length}
-              height={packet.thickness}
-              rx={packet.thickness / 2}
-              fill="var(--accent)"
-            >
-              <animateMotion
-                path={d}
-                rotate="auto"
-                dur={`${flowSeconds}s`}
-                begin={`-${(i * flowSeconds) / lines.length}s`}
-                keyPoints="1;0"
-                keyTimes="0;1"
-                calcMode="linear"
-                repeatCount="indefinite"
-              />
-            </rect>
+          <g key={i} className={fadeIn}>
+            <Connector d={d} unit={unit} seconds={flowSeconds} />
 
             {/* provides */}
             {provides.map((text, j) => (
@@ -320,19 +236,28 @@ export function IntegrationDiagram({
   })();
 
   return (
-    <svg
-      viewBox={`0 0 ${viewboxWidth} ${viewboxHeight}`}
-      style={{ display: "block", width: "100%", height: "100%" }}
-    >
-      <circle
-        r={circle.radius}
-        cx={center.centerX}
-        cy={center.centerY}
-        stroke="red"
-      />
-      {connectors.drawing()}
-      {nodes.drawing()}
-      {hubBox.drawing()}
-    </svg>
+    <div style={{ width: "100%", height: "100%", background: "var(--ground)" }}>
+      <button
+        style={{ opacity: hideIncrementBtn ? 0 : 1 }}
+        data-testid="next-system"
+        onClick={() => setVisibleCount((n) => (n + 1) % (systems.length + 1))}
+      >
+        Show next system
+      </button>
+      <svg
+        viewBox={`0 0 ${viewboxWidth} ${viewboxHeight}`}
+        style={{ display: "block", width: "100%", height: "100%" }}
+      >
+        <circle
+          r={circle.radius}
+          cx={center.centerX}
+          cy={center.centerY}
+          stroke="red"
+        />
+        {connectors.drawing()}
+        {nodes.drawing()}
+        {hubBox.drawing()}
+      </svg>
+    </div>
   );
 }

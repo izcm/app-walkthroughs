@@ -1,7 +1,8 @@
 import { ComponentType } from "react";
 import { createRoot } from "react-dom/client";
 
-import { components as hubben } from "../walkthroughs/hubben/svgs";
+import { WALKTHROUGH_CSS } from "../shared/helpers/styles";
+import { components as hubben } from "../walkthroughs/hubben/components";
 
 /* one entry per walkthroughs/<name>/svgs/index.ts */
 const apps: Record<string, Record<string, ComponentType>> = { hubben };
@@ -32,5 +33,10 @@ const stage = document.getElementById("stage")!;
 const syncDebug = () => stage.classList.toggle("hide-debug", !debug.checked);
 debug.addEventListener("change", syncDebug);
 syncDebug();
+
+// same demo CSS the walkthrough adds (fade-in etc.)
+const style = document.createElement("style");
+style.textContent = WALKTHROUGH_CSS;
+document.head.append(style);
 
 if (current) createRoot(stage).render(<current.Component />);

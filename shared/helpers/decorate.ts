@@ -1,29 +1,7 @@
 import { Locator, Page } from "@playwright/test";
 
 import { DELAY, pause } from "./pace";
-
-// demo-only CSS, injected into the page so it works on the live site
-const WALKTHROUGH_CSS = `
-  .walkthrough-outline {
-    outline: 2px solid var(--accent);
-    outline-offset: -2px;
-  }
-
-  @keyframes walkthrough-border-flash {
-    0%,
-    100% {
-      outline-color: transparent;
-    }
-
-    50% {
-      outline-color: var(--accent);
-    }
-  } 
-
-  .walkthrough-flash {
-   animation: walkthrough-border-flash 1s ease-in-out infinite;
-  }
-`;
+import { WALKTHROUGH_CSS } from "./styles";
 
 // call after every page.goto — a full page load drops injected styles
 export async function addWalkthroughStyles(page: Page) {

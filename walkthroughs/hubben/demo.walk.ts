@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, Page, test } from "@playwright/test";
 
 import { addWalkthroughStyles, DELAY, pause, showText } from "@shared/helpers";
 import { injectOverlay } from "@shared/overlay";
@@ -6,27 +6,80 @@ import { injectOverlay } from "@shared/overlay";
 import { dashboardIntro, listViewIntro } from "./ui-parts";
 import { findInspections, reassignInspections } from "./use-case";
 
-test("walkthrough", async ({ page }) => {
+// open the app, add demo styles, hide the nav
+async function setup(page: Page) {
   await page.goto("/eu-inspections");
 
   await addWalkthroughStyles(page);
 
-  await injectOverlay(page, new URL("./svgs/mount.tsx", import.meta.url));
+  await page
+    .getByRole("navigation")
+    .first()
+    .evaluate((element) => (element.style.display = "none"));
+  await pause(page, DELAY.short);
 
-  await expect(page.locator("#integrations-diagram svg")).toBeVisible();
+  await injectOverlay(page, new URL("./components/mount.tsx", import.meta.url));
+}
+
+async function titleCard(page: Page) {
+  await page.evaluate(() => window.mountOverlay("title-card"));
+  await pause(page, DELAY.long);
+  await page.locator("#title-card").evaluate((el) => el.remove());
+}
+
+async function integrationDiagram(page: Page) {
+  await page.evaluate(() => window.mountOverlay("integrations-diagram"));
+
+  await expect(page.locator("#integrations-diagram svg").first()).toBeVisible();
+
+  // reveal the systems one by one
+  const nextSystem = page.getByTestId("next-system");
+  for (let i = 0; i < 4; i++) {
+    await pause(page, 3000);
+    await nextSystem.click();
+  }
+
   await pause(page, 20000);
 
   await page.locator("#integrations-diagram").evaluate((el) => el.remove());
+}
 
-  await showText(page, "I Hubben får man oversikt over kommende inspeksjoner.");
+const section = { className: "walkthrough-section" };
 
-  await pause(page, DELAY.medium);
+async function automationStep(page: Page) {
+  await page.evaluate(() => window.mountOverlay("automation-step"));
+  await pause(page, DELAY.long);
+  await page.locator("#automation-step").evaluate((el) => el.remove());
+}
+
+test("walkthrough", async ({ page }) => {
+  await setup(page);
+
+  // intro, on the backdrop
+  await page.evaluate(() => window.mountOverlay("backdrop"));
+  await titleCard(page);
+  await showText(page, "1. Integrasjoner", section);
+  await integrationDiagram(page);
+
+  await showText(
+    page,
+    "Hubben har også en browser applikasjon, la oss sjekke den ut.",
+  );
+  await pause(page, DELAY.long);
+
+  await page.locator("#backdrop").evaluate((el) => el.remove());
 
   // ui
+  await showText(page, "2. Visualisering", section);
   await dashboardIntro(page);
   await listViewIntro(page);
 
   // use case
+  await showText(page, "3. Interaktive verktøy", section);
   await findInspections(page);
   await reassignInspections(page);
+
+  // automation
+  await showText(page, "4. Automatisering", section);
+  await automationStep(page);
 });

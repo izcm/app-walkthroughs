@@ -36,31 +36,38 @@ export async function hoverAndClick(
   await locator.click();
 }
 
-// shows text in a full-page overlay for `timeout` ms, then removes it
+type TextOptions = {
+  x?: string; // box center, any CSS length, default "50%"
+  y?: string; // default "50%"
+  timeout?: number;
+  className?: string; // added next to "walkthrough-text"
+};
+
+// shows text in a box centered on (x, y) for `timeout` ms, then removes it
 export async function showText(
   page: Page,
   text: string,
-  timeout: number = DELAY.long,
+  {
+    x = "50%",
+    y = "50%",
+    timeout = DELAY.long,
+    className = "",
+  }: TextOptions = {},
 ) {
-  await page.evaluate((text) => {
-    const overlay = document.createElement("div");
+  await page.evaluate(
+    ({ text, x, y, className }) => {
+      const overlay = document.createElement("div");
 
-    overlay.id = "walkthrough-text";
-    overlay.textContent = text;
-    overlay.style.cssText = `
-      position: fixed;
-      inset: 0;
-      z-index: 10000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(0, 0, 0, 0.65);
-      color: white;
-      font-size: 2rem;
-    `;
+      overlay.id = "walkthrough-text";
+      overlay.className = `walkthrough-text ${className}`;
+      overlay.textContent = text;
+      overlay.style.left = x;
+      overlay.style.top = y;
 
-    document.body.appendChild(overlay);
-  }, text);
+      document.body.appendChild(overlay);
+    },
+    { text, x, y, className },
+  );
 
   await pause(page, timeout);
 

@@ -23,10 +23,14 @@ export async function findInspections(page: Page) {
   await clearDashboardFilters(page);
 
   await showText(page, "Vi tar et konkret eksempel");
+  await showText(page, "Erik er ikke tilgjengelig de fire neste ukene.", {
+    timeout: DELAY.long,
+  });
+
   await showText(
     page,
-    "Erik er ikke tilgjengelig de fire neste ukene.\n Vi vil overføre ansvaret for inspeksjonene som har frist i denne perioden fra han til en annen ansatt.",
-    DELAY.long * 2,
+    "Vi finner inspeksjonene han har ansvar for med frist i denne perioden.",
+    { timeout: DELAY.long * 2 },
   );
 
   {

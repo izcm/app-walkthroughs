@@ -15,7 +15,7 @@ import {
 } from "../steps";
 
 export async function reassignInspections(page: Page) {
-  await showText(page, "Vi velger alle og overfører dem til Marte.");
+  await showText(page, "Vi velger alle, og overfører dem til Marte.");
 
   const selectAllCheckbox = page.getByLabel(/Select all rows/);
   await selectAllCheckbox.check();
