@@ -1,6 +1,12 @@
 import { expect, Page, test } from "@playwright/test";
 
-import { addWalkthroughStyles, DELAY, pause, showText } from "@shared/helpers";
+import {
+  addWalkthroughStyles,
+  DELAY,
+  pause,
+  scrollToTop,
+  showText,
+} from "@shared/helpers";
 import { injectOverlay } from "@shared/overlay";
 
 import { dashboardIntro, listViewIntro } from "./ui-parts";
@@ -58,28 +64,47 @@ test("walkthrough", async ({ page }) => {
   // intro, on the backdrop
   await page.evaluate(() => window.mountOverlay("backdrop"));
   await titleCard(page);
-  await showText(page, "1. Integrasjoner", section);
+  const removeIntegrations = await showText(page, "1. Integrasjoner", section);
+  await pause(page, DELAY.long);
+  await removeIntegrations();
+
   await integrationDiagram(page);
 
-  await showText(
+  const removeBrowserIntro = await showText(
     page,
     "Hubben har også en browser applikasjon, la oss sjekke den ut.",
   );
   await pause(page, DELAY.long);
+  await removeBrowserIntro();
+  await pause(page, DELAY.long);
 
   await page.locator("#backdrop").evaluate((el) => el.remove());
+  await pause(page, DELAY.medium);
 
-  // ui
-  await showText(page, "2. Visualisering", section);
+  // title and scroll
+  const removeVisualization = await showText(page, "2. Visualisering", section);
+  await scrollToTop(page.getByRole("tab", { name: "Overview" }));
+
+  await pause(page, DELAY.long);
+  await removeVisualization();
+  await pause(page, DELAY.medium);
+
+  // introductionary parts
   await dashboardIntro(page);
   await listViewIntro(page);
 
   // use case
-  await showText(page, "3. Interaktive verktøy", section);
   await findInspections(page);
+  const removeTools = await showText(page, "3. Interaktive verktøy", section);
+  await pause(page, DELAY.long);
+  await removeTools();
+
   await reassignInspections(page);
 
   // automation
-  await showText(page, "4. Automatisering", section);
+  const removeAutomation = await showText(page, "4. Automatisering", section);
+  await pause(page, DELAY.long);
+  await removeAutomation();
+
   await automationStep(page);
 });

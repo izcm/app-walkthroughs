@@ -19,19 +19,27 @@ function tableCard(page: Page, testId: string, rowName: string) {
 }
 
 export async function findInspections(page: Page) {
+  const removeExampleText = await showText(page, "Vi tar et konkret eksempel");
+
   // start the example from a clean dashboard
   await clearDashboardFilters(page);
+  await pause(page, DELAY.long);
 
-  await showText(page, "Vi tar et konkret eksempel");
-  await showText(page, "Erik er ikke tilgjengelig de fire neste ukene.", {
-    timeout: DELAY.long,
-  });
+  await removeExampleText();
 
-  await showText(
+  const removeErikText = await showText(
+    page,
+    "Erik er ikke tilgjengelig de fire neste ukene.",
+  );
+  await pause(page, DELAY.long);
+  await removeErikText();
+
+  const removeFindText = await showText(
     page,
     "Vi finner inspeksjonene han har ansvar for med frist i denne perioden.",
-    { timeout: DELAY.long * 2 },
   );
+  await pause(page, DELAY.long * 2);
+  await removeFindText();
 
   {
     const timeline = page.getByTestId("timeline-card");
@@ -40,7 +48,7 @@ export async function findInspections(page: Page) {
     );
 
     // outline all of them at once, then click them one by one
-    const removeOutlines = await Promise.all(statuses.map(highlightByOutline));
+    // const removeOutlines = await Promise.all(statuses.map(highlightByOutline));
     await pause(page, DELAY.short);
 
     for (const status of statuses) {
@@ -48,7 +56,7 @@ export async function findInspections(page: Page) {
     }
 
     await pause(page, DELAY.short);
-    await Promise.all(removeOutlines.map((remove) => remove()));
+    // await Promise.all(removeOutlines.map((remove) => remove()));
   }
 
   {

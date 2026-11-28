@@ -12,14 +12,12 @@ import {
 import { drillToWorkspace } from "../steps";
 
 export async function dashboardIntro(page: Page) {
-  await scrollToTop(page.getByRole("tab", { name: "Overview" }));
-
-  await pause(page, DELAY.long);
-
-  await showText(
+  const removeInteractiveText = await showText(
     page,
     "Dashboardet er interaktivt, trykk rundt for å sette filtre.",
   );
+  await pause(page, DELAY.long);
+  await removeInteractiveText();
 
   {
     const timeline = page.getByTestId("timeline-card");
@@ -47,12 +45,15 @@ export async function dashboardIntro(page: Page) {
     await hoverAndClick(rejectedLegend);
   }
 
+  await pause(page, DELAY.short);
+  const removeDrillText = await showText(page, "Se samme info i listevisning.");
+  await pause(page, DELAY.long);
+  await removeDrillText();
+
   const stopFlash = await flashOutline(
     page.getByRole("button", { name: "Drill to workspace" }),
   );
-  await showText(page, "Fra oversikt til detaljert visning", {
-    timeout: DELAY.long,
-  });
+  await pause(page, DELAY.long);
   await stopFlash();
 
   // redirect focus to drilldown button

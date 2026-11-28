@@ -15,7 +15,12 @@ import {
 } from "../steps";
 
 export async function reassignInspections(page: Page) {
-  await showText(page, "Vi velger alle, og overfører dem til Marte.");
+  const removeSelectText = await showText(
+    page,
+    "Vi velger alle, og overfører dem til Marte.",
+  );
+  await pause(page, DELAY.long);
+  await removeSelectText();
 
   const selectAllCheckbox = page.getByLabel(/Select all rows/);
   await selectAllCheckbox.check();
@@ -39,7 +44,12 @@ export async function reassignInspections(page: Page) {
   await pause(page, DELAY.long);
   await inspectFirst(page);
 
-  await showText(page, "Marte er nå ansvarlig for inspeksjonene …");
+  const removeMarteText = await showText(
+    page,
+    "Marte er nå ansvarlig for inspeksjonene …",
+  );
+  await pause(page, DELAY.long);
+  await removeMarteText();
 
   const responsibleCard = page
     .locator("aside")
@@ -51,7 +61,12 @@ export async function reassignInspections(page: Page) {
   await pause(page, DELAY.long);
   await removeCardOutline();
 
-  await showText(page, "… og har blitt varslet på epost.");
+  const removeEmailText = await showText(
+    page,
+    "… og har blitt varslet på epost.",
+  );
+  await pause(page, DELAY.long);
+  await removeEmailText();
 
   const row = page
     .getByRole("row")
