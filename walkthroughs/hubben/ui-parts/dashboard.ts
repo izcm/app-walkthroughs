@@ -16,7 +16,7 @@ export async function dashboardIntro(page: Page) {
     page,
     "Dashboardet er interaktivt, trykk rundt for å sette filtre.",
   );
-  await pause(page, DELAY.long);
+  await pause(page, DELAY.extended);
   await removeInteractiveText();
 
   {

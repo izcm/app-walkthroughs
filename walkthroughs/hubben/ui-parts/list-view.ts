@@ -8,7 +8,7 @@ import {
   pause,
   showText,
 } from "@shared/helpers";
-import { backFromListView, inspectFirst } from "../steps";
+import { backFromListView } from "../steps";
 
 // list view walkthrough, runs after drilling into the workspace
 export async function listViewIntro(page: Page) {
@@ -19,10 +19,8 @@ export async function listViewIntro(page: Page) {
   await pause(page, DELAY.long);
   await removeFiltersText();
 
-  // first filter pill
-  const firstFilter = page.locator(".chip-in .chip").first();
-
   // flash the first filter
+  const firstFilter = page.locator(".chip-in .chip").first();
   const removeOutline = await flashOutline(firstFilter);
   await pause(page, DELAY.medium);
   await removeOutline();
@@ -30,8 +28,13 @@ export async function listViewIntro(page: Page) {
   await hoverAndClick(firstFilter);
   await pause(page, DELAY.long);
 
-  await firstFilter.click();
-  await pause(page, DELAY.long);
+  await firstFilter.click(); // closes it
+  await pause(page, DELAY.short);
+
+  // hover + outline Inspect, and keep it there while the panel text shows
+  const inspectBtn = page.getByRole("button", { name: "Inspect" }).first();
+  await inspectBtn.hover();
+  const removeInspectOutline = await highlightByOutline(inspectBtn);
 
   const removePanelText = await showText(
     page,
@@ -39,8 +42,9 @@ export async function listViewIntro(page: Page) {
   );
   await pause(page, DELAY.medium);
 
-  await inspectFirst(page);
-  await pause(page, DELAY.short);
+  await inspectBtn.click();
+  await removeInspectOutline();
+  await pause(page, DELAY.medium);
 
   await removePanelText();
 

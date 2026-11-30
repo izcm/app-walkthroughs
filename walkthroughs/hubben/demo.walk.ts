@@ -1,6 +1,7 @@
 import { expect, Page, test } from "@playwright/test";
 
 import {
+  addClasses,
   addWalkthroughStyles,
   DELAY,
   pause,
@@ -9,19 +10,22 @@ import {
 } from "@shared/helpers";
 import { injectOverlay } from "@shared/overlay";
 
+import { automation } from "./automation";
+import { logIn } from "./steps";
 import { dashboardIntro, listViewIntro } from "./ui-parts";
 import { findInspections, reassignInspections } from "./use-case";
 
-// open the app, add demo styles, hide the nav
+// start logged out: the login happens on camera
+test.use({ storageState: { cookies: [], origins: [] } });
+
+// open the app (logged out, so the login page), add demo styles, hide the nav
 async function setup(page: Page) {
-  await page.goto("/eu-inspections");
+  await page.goto("/");
 
   await addWalkthroughStyles(page);
 
-  await page
-    .getByRole("navigation")
-    .first()
-    .evaluate((element) => (element.style.display = "none"));
+  // css, so the nav is already hidden when we land after logging in
+  await page.addStyleTag({ content: "nav { display: none !important; }" });
   await pause(page, DELAY.short);
 
   await injectOverlay(page, new URL("./components/mount.tsx", import.meta.url));
@@ -45,18 +49,12 @@ async function integrationDiagram(page: Page) {
     await nextSystem.click();
   }
 
-  await pause(page, 20000);
+  await pause(page, 3000);
 
   await page.locator("#integrations-diagram").evaluate((el) => el.remove());
 }
 
 const section = { className: "walkthrough-section" };
-
-async function automationStep(page: Page) {
-  await page.evaluate(() => window.mountOverlay("automation-step"));
-  await pause(page, DELAY.long);
-  await page.locator("#automation-step").evaluate((el) => el.remove());
-}
 
 test("walkthrough", async ({ page }) => {
   await setup(page);
@@ -72,14 +70,19 @@ test("walkthrough", async ({ page }) => {
 
   const removeBrowserIntro = await showText(
     page,
-    "Hubben har også en browser applikasjon, la oss sjekke den ut.",
+    "Hubben har også en browser applikasjon.",
   );
   await pause(page, DELAY.long);
   await removeBrowserIntro();
-  await pause(page, DELAY.long);
 
+  // fade the backdrop out, so the login page fades in
+  await addClasses(page.locator("#backdrop"), "fade-out");
+  await pause(page, 500); // same as the animation
   await page.locator("#backdrop").evaluate((el) => el.remove());
   await pause(page, DELAY.medium);
+
+  await logIn(page);
+  await pause(page, DELAY.long);
 
   // title and scroll
   const removeVisualization = await showText(page, "2. Visualisering", section);
@@ -106,5 +109,9 @@ test("walkthrough", async ({ page }) => {
   await pause(page, DELAY.long);
   await removeAutomation();
 
-  await automationStep(page);
+  await automation(page);
+
+  // the end: everything is in after ~2.6s, then hold
+  await page.evaluate(() => window.mountOverlay("end-card"));
+  await pause(page, DELAY.long + DELAY.extended);
 });

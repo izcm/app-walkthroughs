@@ -1,5 +1,7 @@
 // demo-only CSS: injected into the app during the walkthrough, and into the playground
 export const WALKTHROUGH_CSS = `
+  @import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&display=swap");
+
   .walkthrough-outline {
     outline: 2px solid var(--accent);
     outline-offset: -2px;
@@ -22,7 +24,7 @@ export const WALKTHROUGH_CSS = `
 
   .walkthrough-text {
     position: fixed;
-    z-index: 10000;
+    z-index: 1000000; /* above the overlays */
     transform: translate(-50%, -50%);
     max-width: min(40rem, 90vw);
     padding: 1.5rem 2rem;
@@ -32,7 +34,7 @@ export const WALKTHROUGH_CSS = `
     border-radius: 12px;
     box-shadow:
       0 0 0 6px color-mix(in srgb, var(--accent) 20%, transparent),
-      0 20px 50px rgba(0, 0, 0, 0.35);
+    color: var(--fg);
     text-align: center;
     font-size: 2rem;
     font-weight: 600;
@@ -65,6 +67,19 @@ export const WALKTHROUGH_CSS = `
     }
   }
 
+  .fade-out {
+    animation: fadeOut 0.5s ease-out forwards;
+  }
+
+  @keyframes fadeOut {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
   .slide-in-up {
     animation: slideInUp 0.6s ease-out forwards;
   }
@@ -75,6 +90,33 @@ export const WALKTHROUGH_CSS = `
     }
     to {
       transform: translateY(0);
+    }
+  }
+
+  .slide-in-left {
+    animation: slideInLeft 0.6s ease-out forwards;
+  }
+
+  @keyframes slideInLeft {
+    from {
+      transform: translateX(-100vw);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  .slide-out-right {
+    animation: slideOutRight 0.6s ease-in forwards;
+  }
+
+  /* keeps walkthrough-text's -50% centering on y */
+  @keyframes slideOutRight {
+    from {
+      transform: translate(-50%, -50%);
+    }
+    to {
+      transform: translate(100vw, -50%);
     }
   }
 `;

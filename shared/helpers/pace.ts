@@ -7,6 +7,7 @@ export const DELAY = {
   short: 500, // hover before a click, settle after a click
   medium: 1000, // page load
   long: 2000, // time to look at something
+  extended: 3000, // longer text
 } as const;
 
 export async function pause(page: Page, ms: number) {

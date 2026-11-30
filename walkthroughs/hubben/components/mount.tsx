@@ -1,3 +1,4 @@
+import { EndCard } from "@shared/components/EndCard";
 import { mountOverlay } from "@shared/mount";
 
 import { AutomationStep } from "./svg/AutomationDiagram";
@@ -13,6 +14,7 @@ const diagrams = {
     />
   ),
   "title-card": () => <TitleCard />,
+  "end-card": () => <EndCard />,
   "automation-step": () => <AutomationStep />,
   "integrations-diagram": () => (
     <IntegrationDiagram initialVisibleCount={0} hideIncrementBtn />

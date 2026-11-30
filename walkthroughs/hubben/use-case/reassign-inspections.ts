@@ -2,6 +2,7 @@ import { expect, Page } from "@playwright/test";
 
 import {
   DELAY,
+  flashOutline,
   highlightByOutline,
   hoverAndClick,
   pause,
@@ -23,10 +24,18 @@ export async function reassignInspections(page: Page) {
   await removeSelectText();
 
   const selectAllCheckbox = page.getByLabel(/Select all rows/);
-  await selectAllCheckbox.check();
+  const selectAllLabel = page
+    .locator("label", { has: selectAllCheckbox })
+    .first();
 
+  // flash it first, then check it
+  const removeSelectAllFlash = await flashOutline(selectAllLabel);
+  await pause(page, DELAY.long);
+  await removeSelectAllFlash();
+
+  await selectAllCheckbox.check();
   await expect(selectAllCheckbox).toBeChecked();
-  await pause(page, DELAY.medium);
+  await pause(page, DELAY.medium); // let the rows get selected on screen
 
   // batch select menu is showing now
   const assignBtn = page.getByRole("button", { name: "Assign to" });
@@ -36,20 +45,30 @@ export async function reassignInspections(page: Page) {
   const modal = page.getByRole("dialog", { name: "Assign responsibility" });
 
   await modal.getByRole("textbox").pressSequentially("Marte", { delay: 200 }); // search box
+
   await hoverAndClick(modal.getByRole("option", { name: /Marte/ })); // pick employee
   await showAndClick(
     modal.getByRole("button", { name: "Assign", exact: true }),
-  ); // perform action
+    DELAY.medium,
+  );
 
+  const toasts = page.getByRole("region", { name: /notifications/i });
+  await toasts.waitForFunction(
+    (element, text) => element.textContent.includes(text),
+    "Notifications sent!",
+  ); // wait for notifications to be sent
   await pause(page, DELAY.long);
+
+  const closeButtons = toasts.getByRole("button", { name: "Close toast" });
+  for (const btn of (await closeButtons.all()).reverse()) await btn.click();
+
+  await pause(page, DELAY.medium);
   await inspectFirst(page);
 
   const removeMarteText = await showText(
     page,
     "Marte er nå ansvarlig for inspeksjonene …",
   );
-  await pause(page, DELAY.long);
-  await removeMarteText();
 
   const responsibleCard = page
     .locator("aside")
@@ -57,8 +76,12 @@ export async function reassignInspections(page: Page) {
     .filter({ hasText: "Maintenance responsible" })
     .locator(".raised-outline-panel");
 
-  const removeCardOutline = await highlightByOutline(responsibleCard);
-  await pause(page, DELAY.long);
+  // text stays 3s, the flash starts for its last 1s and runs 2s in total
+  await pause(page, DELAY.extended - DELAY.medium);
+  const removeCardOutline = await flashOutline(responsibleCard);
+  await pause(page, DELAY.medium);
+  await removeMarteText();
+  await pause(page, DELAY.long - DELAY.medium);
   await removeCardOutline();
 
   const removeEmailText = await showText(
@@ -73,7 +96,7 @@ export async function reassignInspections(page: Page) {
     .filter({ hasText: "marte.olsen@izblocks.com" });
   await row.waitFor({ state: "visible" });
 
-  const removeRowOutline = await highlightByOutline(row);
+  const removeRowOutline = await flashOutline(row);
   await pause(page, DELAY.long);
   await removeRowOutline();
 

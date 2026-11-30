@@ -5,6 +5,7 @@ import {
   highlightByOutline,
   hoverAndClick,
   pause,
+  scrollToTop,
   showAndClick,
   showText,
 } from "@shared/helpers";
@@ -21,9 +22,12 @@ function tableCard(page: Page, testId: string, rowName: string) {
 export async function findInspections(page: Page) {
   const removeExampleText = await showText(page, "Vi tar et konkret eksempel");
 
+  await pause(page, DELAY.short);
+  await scrollToTop(page.getByRole("tab", { name: "Overview" }));
+
   // start the example from a clean dashboard
   await clearDashboardFilters(page);
-  await pause(page, DELAY.long);
+  await pause(page, DELAY.medium);
 
   await removeExampleText();
 
@@ -31,14 +35,14 @@ export async function findInspections(page: Page) {
     page,
     "Erik er ikke tilgjengelig de fire neste ukene.",
   );
-  await pause(page, DELAY.long);
+  await pause(page, DELAY.extended);
   await removeErikText();
 
   const removeFindText = await showText(
     page,
     "Vi finner inspeksjonene han har ansvar for med frist i denne perioden.",
   );
-  await pause(page, DELAY.long * 2);
+  await pause(page, DELAY.extended);
   await removeFindText();
 
   {
@@ -62,7 +66,7 @@ export async function findInspections(page: Page) {
   {
     const { row } = tableCard(page, "assignments-card", "Long-haul Nordics");
 
-    await showAndClick(row);
+    await hoverAndClick(row);
   }
 
   {
@@ -72,7 +76,7 @@ export async function findInspections(page: Page) {
       "Erik Nilsen",
     );
 
-    await showAndClick(row);
+    await hoverAndClick(row);
   }
 
   await drillToWorkspace(page);

@@ -7,18 +7,25 @@ import {
   stackWithGaps,
 } from "@a2zb/svg";
 import { Car, Check, Database, Mail } from "lucide-react";
+import { useRef } from "react";
 
 import { Card } from "./Card";
 import { Connector } from "./Connector";
+import { useViewBoxScale } from "./useViewBoxScale";
 
 const source = { text: "Innboks", icon: Mail, count: 1 };
 const hub = { text: "Hubben", icon: Database };
 const result = { plate: "AB12345", icon: Car, status: "Godkjent" };
+const caption = "Hubben leser e-postene og oppdaterer status automatisk.";
 
 // an email comes in, Hubben handles it, the car is approved
 export function AutomationStep() {
   const viewboxWidth = 800;
   const viewboxHeight = 450;
+
+  const svgRef = useRef<SVGSVGElement>(null);
+  const scale = useViewBoxScale(svgRef, viewboxWidth, viewboxHeight);
+  const minCaptionPx = 16; // smallest caption text on screen
 
   const { contentX, contentY, contentWidth, contentHeight, unit } = paddedBox(
     viewboxWidth,
@@ -58,6 +65,21 @@ export function AutomationStep() {
   })();
 
   const [sourceBox, hubBox, resultBox] = row.placed;
+
+  // the caption: half a card tall, so the diagram stays the focus
+  const captionCard = (() => {
+    const fontSize = Math.max(card.height * 0.5 * 0.45, minCaptionPx / scale); // never under minCaptionPx on screen
+    const groupHeight = fontSize / 0.45; // the box grows with the text
+    const pad = groupHeight * 0.6;
+    const ring = groupHeight * 0.15; // faint accent ring, like the showText box
+    // rough width: SVG can't measure text before it's drawn
+    const groupWidth = caption.length * fontSize * 0.55 + pad * 2;
+
+    const translateX = contentX + alignCenter(contentWidth, groupWidth).offset; // centered over the row
+    const translateY = resultBox.y - card.height - groupHeight; // a card's height of space above the tallest card
+
+    return { groupWidth, groupHeight, translateX, translateY, fontSize, ring };
+  })();
 
   // the count on the source card's top-right corner, three short lines bursting out of it
   const badge = (() => {
@@ -117,6 +139,7 @@ export function AutomationStep() {
 
   return (
     <svg
+      ref={svgRef}
       viewBox={`0 0 ${viewboxWidth} ${viewboxHeight}`}
       overflow="visible"
       style={{
@@ -126,6 +149,52 @@ export function AutomationStep() {
         background: "var(--ground)",
       }}
     >
+      {/* caption */}
+      <g
+        transform={`translate(${captionCard.translateX}, ${captionCard.translateY})`}
+      >
+        {(() => {
+          const { groupWidth, groupHeight, fontSize, ring } = captionCard;
+          const rx = groupHeight / 4;
+          return (
+            <>
+              {/* ring */}
+              <rect
+                width={groupWidth}
+                height={groupHeight}
+                rx={rx}
+                fill="none"
+                stroke="var(--accent)"
+                strokeOpacity={0.1}
+                strokeWidth={ring}
+              />
+
+              {/* box */}
+              <rect
+                width={groupWidth}
+                height={groupHeight}
+                stroke="var(--accent)"
+                strokeOpacity={0.5}
+                fill="var(--raised)"
+                rx={rx}
+              />
+
+              {/* text */}
+              <text
+                x={groupWidth / 2}
+                y={groupHeight / 2}
+                fontSize={fontSize}
+                fill="var(--fg)"
+                textAnchor="middle"
+                dominantBaseline="central"
+              >
+                {caption}
+              </text>
+            </>
+          );
+        })()}
+      </g>
+
       {/* connectors */}
       <Connector
         d={line(sourceBox, hubBox)}

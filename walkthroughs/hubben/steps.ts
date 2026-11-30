@@ -4,6 +4,16 @@ import { hoverAndClick, showAndClick } from "@shared/helpers";
 
 // app-specific steps for this walkthrough; generic ones live in helpers/
 
+// logs in with the demo account shown on the login page
+export async function logIn(page: Page) {
+  await page
+    .getByLabel("Email address")
+    .pressSequentially("demo", { delay: 200 });
+  await page.getByLabel("Password").pressSequentially("demo", { delay: 200 });
+  await hoverAndClick(page.getByRole("button", { name: "Log In" }));
+  await page.waitForURL("**/eu-inspections");
+}
+
 export async function backFromListView(page: Page) {
   // icon-only arrow button, no accessible name
   await hoverAndClick(page.locator("button:has(svg.lucide-arrow-left)"));
