@@ -1,3 +1,4 @@
+import { useId, useState } from "react";
 import {
   alignCenter,
   deg,
@@ -13,11 +14,12 @@ import {
   LucideIcon,
   Mail,
 } from "lucide-react";
-import { mirrorAngles, pointOnRectangle } from "./geometry";
-import { surroundLayout } from "./layouts/surroundLayout";
-import { useState } from "react";
-import { Card } from "./Card";
-import { Connector } from "./Connector";
+import { Card } from "@shared/components/svg/Card";
+import { Connector } from "@shared/components/svg/Connector";
+import { FadeIn } from "@shared/components/svg/FadeIn";
+import { SlideIn } from "@shared/components/svg/SlideIn";
+import { mirrorAngles, pointOnRectangle } from "@shared/lib/svg/geometry";
+import { surroundLayout } from "@shared/lib/svg/layouts/surroundLayout";
 
 export type System = {
   title: string;
@@ -34,10 +36,10 @@ const defaultHub: Hub = { label: "Database", icon: Database };
 
 // placeholder data, fill in the real values
 const defaultSystems: System[] = [
-  { title: "Innboks", icon: Mail, provides: ["Verkstedsresultater"] },
-  { title: "Excel-ark", icon: FileSpreadsheet, provides: ["Leiekontrakter"] },
-  { title: "Vegvesen", icon: Car, provides: ["Kjøretøy", "EU-kontroller"] },
   { title: "PowerOffice", icon: Briefcase, provides: ["Ansatte"] },
+  { title: "Vegvesen", icon: Car, provides: ["Kjøretøy", "EU-kontroller"] },
+  { title: "Excel-ark", icon: FileSpreadsheet, provides: ["Leiekontrakter"] },
+  { title: "Innboks", icon: Mail, provides: ["Verkstedsresultater"] },
 ];
 
 // a hub in the middle, the systems evenly around it
@@ -56,8 +58,11 @@ export function IntegrationDiagram({
   const viewboxHeight = 450;
 
   const [visibleCount, setVisibleCount] = useState(
-    initialVisibleCount ?? systems.length,
+    // initialVisibleCount ?? systems.length,
+    1,
   );
+  // packets wait for this: every system shown
+  const allVisible = visibleCount === systems.length;
   // fade systems in only when they're revealed one by one
   const fadeIn = initialVisibleCount === undefined ? undefined : "fade-in";
 
@@ -96,7 +101,11 @@ export function IntegrationDiagram({
       bounds,
       itemSize,
       shape: "box",
-      radialLayout: { values: systems.map(() => 1) },
+      radialLayout: {
+        values: systems.map(() => 1),
+        startAngle: Math.PI,
+        endAngle: Math.PI * 3,
+      },
     });
 
     // only the systems shown so far; the layout still places all of them
@@ -108,15 +117,18 @@ export function IntegrationDiagram({
         const x = contentX + pos.x - itemSize.width / 2;
         const y = contentY + pos.y - itemSize.height / 2;
 
+        // y y is over height / 2 -&& come from above
+        const startY = -(y + itemSize.height);
+
         return (
-          <g key={i} className={fadeIn} transform={`translate(${x}, ${y})`}>
+          <SlideIn key={i} x={x} y={y} startY={startY} className={fadeIn}>
             <Card
               width={itemSize.width}
               height={itemSize.height}
               icon={icon}
               text={title}
             />
-          </g>
+          </SlideIn>
         );
       });
     return { drawing, items, visibleItems, itemSize };
@@ -130,7 +142,7 @@ export function IntegrationDiagram({
 
     const { centerX, centerY } = circle;
 
-    const angles = mirrorAngles([30, 150]).map(deg);
+    const angles = mirrorAngles([30, 150]).map((a) => deg(a) + Math.PI);
 
     const { width, height } = size;
     // const scale =
@@ -169,7 +181,7 @@ export function IntegrationDiagram({
     // straight lines with only the corner rounded: 0 = sharp L
     const cornerRadius = unit * 0.5;
 
-    const flowSeconds = 5; // how long one packet takes from card to hub
+    const flowSeconds = 3; // how long one packet takes from card to hub
 
     const pillHeight = unit * 0.6;
     const pillFont = pillHeight * 0.55;
@@ -178,6 +190,8 @@ export function IntegrationDiagram({
     // rough width: SVG can't measure text before it's drawn
     const pillWidth = (text: string) =>
       text.length * pillFont * 0.55 + pillPad * 2;
+
+    const lastDrawnId = useId();
 
     const drawing = () =>
       lines.map(({ from, to, provides }, i) => {
@@ -201,13 +215,29 @@ export function IntegrationDiagram({
 
         return (
           <g key={i} className={fadeIn}>
-            <Connector d={d} unit={unit} seconds={flowSeconds} />
+            <Connector
+              d={d}
+              unit={unit}
+              draw={{
+                id: i === systems.length - 1 ? lastDrawnId : undefined,
+                begin: 0.5,
+                seconds: 1,
+              }}
+              trip={{
+                begin: allVisible ? `${lastDrawnId}.end` : "indefinite",
+                seconds: flowSeconds,
+                repeat: 1,
+              }}
+            />
 
             {/* provides */}
             {provides.map((text, j) => (
-              <g
+              <FadeIn
                 key={j}
-                transform={`translate(${to.x - widths[j] / 2}, ${columnY + starts[j]})`}
+                x={to.x - widths[j] / 2}
+                y={columnY + starts[j]}
+                begin={1}
+                seconds={1}
               >
                 <rect
                   width={widths[j]}
@@ -226,7 +256,7 @@ export function IntegrationDiagram({
                 >
                   {text}
                 </text>
-              </g>
+              </FadeIn>
             ))}
           </g>
         );

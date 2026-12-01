@@ -12,10 +12,13 @@ export function useViewBoxScale(
     const el = ref.current;
     if (!el) return;
 
-    const observer = new ResizeObserver(() => {
+    const measure = () => {
       const { width, height } = el.getBoundingClientRect();
       setScale(Math.min(width / viewboxWidth, height / viewboxHeight));
-    });
+    };
+
+    measure(); // right away, so the first paint already has the right size
+    const observer = new ResizeObserver(measure); // later resizes
     observer.observe(el);
 
     return () => observer.disconnect();

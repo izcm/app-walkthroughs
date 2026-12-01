@@ -8,9 +8,12 @@ import { hoverAndClick, showAndClick } from "@shared/helpers";
 export async function logIn(page: Page) {
   await page
     .getByLabel("Email address")
-    .pressSequentially("demo", { delay: 200 });
-  await page.getByLabel("Password").pressSequentially("demo", { delay: 200 });
+    .pressSequentially("demo", { delay: 100 });
+  await page.getByLabel("Password").pressSequentially("demo", { delay: 100 });
+
   await hoverAndClick(page.getByRole("button", { name: "Log In" }));
+  await page.mouse.move(0, 0);
+
   await page.waitForURL("**/eu-inspections");
 }
 

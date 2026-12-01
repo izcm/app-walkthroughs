@@ -16,20 +16,14 @@ _Vis en tekstskjerm med fire datakilder._
 
 **Tekst på skjermen:**
 
-Hubben samler informasjon fra fire ulike datakilder:
+Hubben samler informasjon fra fire ulike datakilder i en egen database vi har full kontroll over.
+
+VIS DIAGRAM
 
 - **PowerOffice** – ansatte
 - **Statens vegvesen** – kjøretøyinformasjon og EU-kontrollfrister
 - **Excel** – kontrakter og kundeoppdrag
 - **E-post** – kontrollresultater fra verkstedet
-
-_Vis gjerne små ikoner ved hver datakilde._
-
-_Vis deretter teksten:_
-
-«Informasjonen behandles og lagres i en felles database.»
-
-_Bruk en kort overgang fra datakildene til selve applikasjonen._
 
 **Ikke nødvendig å vise:** Databasetabeller, rådata eller individuelle API-kall.
 

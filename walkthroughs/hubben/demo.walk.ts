@@ -42,14 +42,15 @@ async function integrationDiagram(page: Page) {
 
   await expect(page.locator("#integrations-diagram svg").first()).toBeVisible();
 
-  // reveal the systems one by one
+  // reveal the systems one by one: the first after a beat, then 2.5s apart (each takes ~2s to settle, plus a short rest)
   const nextSystem = page.getByTestId("next-system");
   for (let i = 0; i < 4; i++) {
-    await pause(page, 3000);
+    await pause(page, i === 0 ? DELAY.medium : DELAY.long + DELAY.short);
     await nextSystem.click();
   }
 
-  await pause(page, 3000);
+  // hold until the packets reach the hub (1.5s for the last line + 3s trip), then 1.5s still to breathe
+  await pause(page, 6000);
 
   await page.locator("#integrations-diagram").evaluate((el) => el.remove());
 }
@@ -66,13 +67,22 @@ test("walkthrough", async ({ page }) => {
   await pause(page, DELAY.long);
   await removeIntegrations();
 
+  const removeSourcesText = await showText(
+    page,
+    "Hubben samler informasjon fra fire ulike datakilder i en egen database vi har full kontroll over.",
+  );
+  await pause(page, DELAY.extended + DELAY.medium); // long sentence: 4s
+  await removeSourcesText();
+
   await integrationDiagram(page);
+
+  await pause(page, DELAY.short);
 
   const removeBrowserIntro = await showText(
     page,
     "Hubben har også en browser applikasjon.",
   );
-  await pause(page, DELAY.long);
+  await pause(page, DELAY.long + DELAY.short);
   await removeBrowserIntro();
 
   // fade the backdrop out, so the login page fades in

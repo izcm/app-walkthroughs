@@ -14,7 +14,7 @@ import { drillToWorkspace } from "../steps";
 export async function dashboardIntro(page: Page) {
   const removeInteractiveText = await showText(
     page,
-    "Dashboardet er interaktivt, trykk rundt for å sette filtre.",
+    "Dashboardet er interaktivt, man trykker rundt for å sette filtre.",
   );
   await pause(page, DELAY.extended);
   await removeInteractiveText();
