@@ -5,6 +5,7 @@ import {
   highlightByOutline,
   hoverAndClick,
   pause,
+  pickDateRange,
   scrollToTop,
   showAndClick,
   showText,
@@ -45,6 +46,18 @@ export async function findInspections(page: Page) {
   await pause(page, DELAY.extended);
   await removeFindText();
 
+  // the next 4 weeks, while Erik is away
+  const today = new Date();
+  const inFourWeeks = new Date(today);
+  inFourWeeks.setDate(today.getDate() + 28);
+  // no chart tooltip under the calendar while picking
+  const chart = page.getByTestId("timeline-card");
+  await chart.evaluate((el) => (el.style.pointerEvents = "none"));
+  await pickDateRange(page, { from: today, to: inFourWeeks });
+  await page.mouse.move(0, 0); // off the chart before it takes hover again
+  await chart.evaluate((el) => (el.style.pointerEvents = ""));
+  await pause(page, DELAY.short);
+
   {
     const timeline = page.getByTestId("timeline-card");
     const statuses = ["First attempt", "Rejected", "Unresolved"].map((name) =>
@@ -64,12 +77,6 @@ export async function findInspections(page: Page) {
   }
 
   {
-    const { row } = tableCard(page, "assignments-card", "Long-haul Nordics");
-
-    await hoverAndClick(row);
-  }
-
-  {
     const { row } = tableCard(
       page,
       "responsible-employees-card",
@@ -79,6 +86,7 @@ export async function findInspections(page: Page) {
     await hoverAndClick(row);
   }
 
+  await pause(page, DELAY.medium); // 1s
   await drillToWorkspace(page);
 
   await pause(page, DELAY.medium);

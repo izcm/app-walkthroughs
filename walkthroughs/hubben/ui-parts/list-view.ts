@@ -21,8 +21,8 @@ export async function listViewIntro(page: Page) {
 
   // flash the first filter
   const firstFilter = page.locator(".chip-in .chip").first();
-  const removeOutline = await flashOutline(firstFilter);
-  await pause(page, DELAY.medium);
+  const removeOutline = await highlightByOutline(firstFilter);
+  await pause(page, DELAY.short);
   await removeOutline();
 
   await hoverAndClick(firstFilter);
@@ -31,19 +31,15 @@ export async function listViewIntro(page: Page) {
   await firstFilter.click(); // closes it
   await pause(page, DELAY.short);
 
-  // hover + outline Inspect, and keep it there while the panel text shows
-  const inspectBtn = page.getByRole("button", { name: "Inspect" }).first();
-  await inspectBtn.hover();
-  const removeInspectOutline = await highlightByOutline(inspectBtn);
-
   const removePanelText = await showText(
     page,
     "Sidepanelet viser detaljer per oppføring.",
   );
-  await pause(page, DELAY.medium);
+  await pause(page, DELAY.short);
 
-  await inspectBtn.click();
-  await removeInspectOutline();
+  // hover + outline Inspect, and keep it there while the panel text shows
+  const inspectBtn = page.getByRole("button", { name: "Inspect" }).first();
+  await hoverAndClick(inspectBtn, DELAY.medium);
   await pause(page, DELAY.medium);
 
   await removePanelText();

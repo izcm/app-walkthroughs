@@ -14,6 +14,7 @@ import {
   clearDashboardFilters,
   inspectFirst,
 } from "../steps";
+import { mark } from "@shared/helpers/mark";
 
 export async function reassignInspections(page: Page) {
   const removeSelectText = await showText(
@@ -52,12 +53,14 @@ export async function reassignInspections(page: Page) {
     DELAY.medium,
   );
 
+  mark("assign-wait-start");
   const toasts = page.getByRole("region", { name: /notifications/i });
   await toasts.waitForFunction(
     (element, text) => element.textContent.includes(text),
     "Notifications sent!",
   ); // wait for notifications to be sent
   await pause(page, DELAY.long);
+  mark("assign-wait-end");
 
   const closeButtons = toasts.getByRole("button", { name: "Close toast" });
   for (const btn of (await closeButtons.all()).reverse()) await btn.click();
@@ -77,7 +80,7 @@ export async function reassignInspections(page: Page) {
     .locator(".raised-outline-panel");
 
   // text stays 3s, the flash starts for its last 1s and runs 2s in total
-  await pause(page, DELAY.extended - DELAY.medium);
+  await pause(page, DELAY.long - DELAY.medium);
   const removeCardOutline = await flashOutline(responsibleCard);
   await pause(page, DELAY.medium);
   await removeMarteText();

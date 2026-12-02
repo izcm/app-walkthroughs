@@ -6,6 +6,7 @@
     "walk": "playwright test",
     "walk:seed": "pnpm seed && pnpm walk",
     "seed": "cd ../automation-hub && pnpm seed:pg:employees && pnpm seed:pg:vehicles && pnpm seed:pg:eu-inspections && pnpm seed:pg:eu-inspection-attempts && pnpm seed:pg:notifications",
+    "wrap": "tsx walkthroughs/hubben/wrapup.ts",
     "play": "esbuild playground/main.tsx --bundle --jsx=automatic --outdir=playground --servedir=playground --serve=5173 --watch"
   },
   "dependencies": {
@@ -20,6 +21,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "esbuild": "^0.28.2",
+    "tsx": "^4.23.13",
     "typescript": "^5"
   }
 }

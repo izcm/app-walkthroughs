@@ -45,6 +45,14 @@ export async function dashboardIntro(page: Page) {
     await hoverAndClick(rejectedLegend);
   }
 
+  // {
+  //   const longHaul = page
+  //     .getByTestId("assignments-card")
+  //     .getByRole("row", { name: "Long-haul Nordics" });
+
+  //   await hoverAndClick(longHaul);
+  // }
+
   await pause(page, DELAY.short);
   const removeDrillText = await showText(page, "Se samme info i listevisning.");
   await pause(page, DELAY.long);

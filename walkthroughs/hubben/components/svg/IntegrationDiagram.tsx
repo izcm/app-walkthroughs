@@ -58,8 +58,7 @@ export function IntegrationDiagram({
   const viewboxHeight = 450;
 
   const [visibleCount, setVisibleCount] = useState(
-    // initialVisibleCount ?? systems.length,
-    1,
+    initialVisibleCount ?? systems.length,
   );
   // packets wait for this: every system shown
   const allVisible = visibleCount === systems.length;
@@ -117,8 +116,11 @@ export function IntegrationDiagram({
         const x = contentX + pos.x - itemSize.width / 2;
         const y = contentY + pos.y - itemSize.height / 2;
 
-        // y y is over height / 2 -&& come from above
-        const startY = -(y + itemSize.height);
+        // nodes above the center come from above the top edge; nodes below it (Excel-ark, Innboks) come from below the bottom edge
+        const isBelowCenter = pos.y > contentHeight / 2;
+        const startY = isBelowCenter
+          ? viewboxHeight - y // card's top starts at the bottom edge
+          : -(y + itemSize.height); // card's bottom starts at the top edge
 
         return (
           <SlideIn key={i} x={x} y={y} startY={startY} className={fadeIn}>
@@ -153,10 +155,9 @@ export function IntegrationDiagram({
       }),
     );
 
+    // short fade, so the hub doesn't pop in
     const drawing = () => (
-      <g
-        transform={`translate(${centerX - width / 2}, ${centerY - height / 2})`}
-      >
+      <FadeIn x={centerX - width / 2} y={centerY - height / 2} seconds={0.2}>
         <Card
           variant="stacked"
           width={width}
@@ -164,7 +165,7 @@ export function IntegrationDiagram({
           icon={hub.icon}
           text={hub.label}
         />
-      </g>
+      </FadeIn>
     );
 
     return { drawing, hubOuts };
@@ -181,7 +182,7 @@ export function IntegrationDiagram({
     // straight lines with only the corner rounded: 0 = sharp L
     const cornerRadius = unit * 0.5;
 
-    const flowSeconds = 3; // how long one packet takes from card to hub
+    const flowSeconds = 2; // how long one packet takes from card to hub
 
     const pillHeight = unit * 0.6;
     const pillFont = pillHeight * 0.55;

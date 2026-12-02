@@ -9,7 +9,7 @@ export function Connector({
 }: {
   d: string;
   unit: number;
-  draw: { id?: string; begin: number; seconds: number }; // the line drawing in: when it starts, how long it takes
+  draw: { id?: string; begin: number | string; seconds: number }; // the line drawing in: seconds after it's added or a SMIL begin, how long it takes
   trip: {
     id?: string;
     begin: string;
@@ -25,11 +25,15 @@ export function Connector({
   const ownDrawId = useId();
   const drawId = draw.id ?? ownDrawId;
 
+  const ownTripId = useId();
+  const tripId = trip.id ?? ownTripId;
+
   const drawRef = useRef<SVGAnimateElement>(null);
 
   // SMIL begin counts from when the <svg> appeared: start the draw from when this connector mounts
   useLayoutEffect(() => {
-    drawRef.current?.beginElementAt(draw.begin);
+    if (typeof draw.begin === "number")
+      drawRef.current?.beginElementAt(draw.begin);
   }, []);
 
   return (
@@ -51,7 +55,7 @@ export function Connector({
             id={drawId}
             from="100"
             to="0"
-            begin="indefinite"
+            begin={typeof draw.begin === "number" ? "indefinite" : draw.begin}
             dur={`${draw.seconds}s`}
             fill="freeze"
           />
@@ -75,15 +79,23 @@ export function Connector({
         height={packet.thickness}
         rx={packet.thickness / 2}
         fill="var(--accent)"
+        visibility="hidden"
       >
         <animateMotion
-          id={trip.id}
+          id={tripId}
           path={d}
           rotate="auto"
           dur={`${trip.seconds}s`}
           calcMode="linear"
           repeatCount={trip.repeat ?? "indefinite"}
           begin={trip.begin}
+        />
+
+        <set
+          attributeName="visibility"
+          to="visible"
+          begin={`${tripId}.begin`}
+          end={`${tripId}.end`}
         />
       </rect>
     </>

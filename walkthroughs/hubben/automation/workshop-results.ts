@@ -1,15 +1,25 @@
 import { Page } from "@playwright/test";
 
-import { DELAY, highlightByOutline, pause, showText } from "@shared/helpers";
+import {
+  DELAY,
+  flashOutline,
+  highlightByOutline,
+  pause,
+  showText,
+} from "@shared/helpers";
 
 // starts on the dashboard (reassign ends there, filters cleared), ends with the ground still up
 export async function workshopResults(page: Page) {
   // the section holding the KPI cards, named by its heading
-  const overview = page.getByRole("region", { name: /EU Inspections dues/ });
+  const overview = page.getByRole("region", { name: /EU Inspections/ });
 
-  // outline stays on for 2s (medium + medium)
+  // flash 2s, then a steady outline; the text follows 0.5s later
+  const stopFlash = await flashOutline(overview);
+  await pause(page, DELAY.long);
+  await stopFlash();
+
   const removeOutline = await highlightByOutline(overview);
-  await pause(page, DELAY.medium);
+  await pause(page, DELAY.short);
   const removeJobText = await showText(
     page,
     "Resultatene vi ser her hentes ut via en bakgrunnsjobb.",
@@ -31,6 +41,6 @@ export async function workshopResults(page: Page) {
 
   // the diagram, on top of the ground
   await page.evaluate(() => window.mountOverlay("automation-step"));
-  await pause(page, 6000);
+  await pause(page, 8200); // ~6.7s of animation, then 1.5s still
   await page.locator("#automation-step").evaluate((el) => el.remove());
 }

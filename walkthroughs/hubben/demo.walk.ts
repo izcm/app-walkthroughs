@@ -14,6 +14,7 @@ import { automation } from "./automation";
 import { logIn } from "./steps";
 import { dashboardIntro, listViewIntro } from "./ui-parts";
 import { findInspections, reassignInspections } from "./use-case";
+import { mark, saveMarkers, startMarkers } from "@shared/helpers/mark";
 
 // start logged out: the login happens on camera
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -45,33 +46,38 @@ async function integrationDiagram(page: Page) {
   // reveal the systems one by one: the first after a beat, then 2.5s apart (each takes ~2s to settle, plus a short rest)
   const nextSystem = page.getByTestId("next-system");
   for (let i = 0; i < 4; i++) {
-    await pause(page, i === 0 ? DELAY.medium : DELAY.long + DELAY.short);
+    await pause(page, i === 0 ? DELAY.medium : DELAY.medium + DELAY.short);
     await nextSystem.click();
   }
 
   // hold until the packets reach the hub (1.5s for the last line + 3s trip), then 1.5s still to breathe
   await pause(page, 6000);
 
+  await addClasses(page.locator("#integrations-diagram"), "fade-out");
+  await pause(page, 500); // same as the animation
   await page.locator("#integrations-diagram").evaluate((el) => el.remove());
 }
 
 const section = { className: "walkthrough-section" };
 
 test("walkthrough", async ({ page }) => {
+  startMarkers();
   await setup(page);
 
   // intro, on the backdrop
+  mark("start");
   await page.evaluate(() => window.mountOverlay("backdrop"));
   await titleCard(page);
+
   const removeIntegrations = await showText(page, "1. Integrasjoner", section);
   await pause(page, DELAY.long);
   await removeIntegrations();
 
   const removeSourcesText = await showText(
     page,
-    "Hubben samler informasjon fra fire ulike datakilder i en egen database vi har full kontroll over.",
+    "Hubben samler informasjon fra fire ulike datakilder til en felles database.",
   );
-  await pause(page, DELAY.extended + DELAY.medium); // long sentence: 4s
+  await pause(page, DELAY.extended + DELAY.short); // long sentence: 4s
   await removeSourcesText();
 
   await integrationDiagram(page);
@@ -89,9 +95,12 @@ test("walkthrough", async ({ page }) => {
   await addClasses(page.locator("#backdrop"), "fade-out");
   await pause(page, 500); // same as the animation
   await page.locator("#backdrop").evaluate((el) => el.remove());
-  await pause(page, DELAY.medium);
+  await pause(page, DELAY.short);
 
+  mark("login-start");
   await logIn(page);
+  mark("login-end");
+
   await pause(page, DELAY.long);
 
   // title and scroll
@@ -124,4 +133,6 @@ test("walkthrough", async ({ page }) => {
   // the end: everything is in after ~2.6s, then hold
   await page.evaluate(() => window.mountOverlay("end-card"));
   await pause(page, DELAY.long + DELAY.extended);
+
+  await saveMarkers();
 });

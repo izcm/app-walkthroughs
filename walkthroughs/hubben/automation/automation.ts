@@ -17,6 +17,4 @@ export async function automation(page: Page) {
   await addClasses(page.locator(".walkthrough-text"), "slide-out-right");
   await pause(page, 600); // same as the animation
   await removeAbsenceText();
-
-  await page.locator("#backdrop").evaluate((el) => el.remove());
 }

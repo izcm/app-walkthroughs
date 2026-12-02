@@ -1,4 +1,4 @@
-import { Locator, Page } from "@playwright/test";
+import { Locator } from "@playwright/test";
 
 import { highlightByOutline } from "./decorate";
 import { DELAY, pause } from "./pace";
@@ -34,33 +34,4 @@ export async function hoverAndClick(
   await locator.hover();
   await pause(locator.page(), timeout);
   await locator.click();
-}
-
-type TextOptions = {
-  x?: string; // box center, any CSS length, default "50%"
-  y?: string; // default "50%"
-  className?: string; // added next to "walkthrough-text"
-};
-
-// shows text in a box centered on (x, y); returns a function that removes it
-export async function showText(
-  page: Page,
-  text: string,
-  { x = "50%", y = "50%", className = "" }: TextOptions = {},
-) {
-  const overlay = await page.evaluateHandle(
-    ({ text, x, y, className }) => {
-      const overlay = document.createElement("div");
-
-      overlay.className = `walkthrough-text ${className}`;
-      overlay.textContent = text;
-      overlay.style.left = x;
-      overlay.style.top = y;
-
-      return document.body.appendChild(overlay);
-    },
-    { text, x, y, className },
-  );
-
-  return () => overlay.evaluate((el) => el.remove());
 }
